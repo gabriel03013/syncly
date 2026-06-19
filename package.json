@@ -1,0 +1,22 @@
+{
+  "name": "syncly-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Syncly Monorepo",
+  "scripts": {
+    "build": "pnpm --filter \"@syncly/*\" build",
+    "dev": "pnpm --filter \"@syncly/*\" --parallel dev",
+    "lint": "pnpm --filter \"@syncly/*\" lint"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.3.0",
+      "onFail": "download"
+    }
+  },
+  "type": "module"
+}
