@@ -6,6 +6,10 @@ yarn-error.log*
 pnpm-debug.log*
 .pnpm-store/
 
+# ─── Docker ───────────────────────────────────────────────────────
+# Override file is personal — not shared
+docker-compose.override.yml
+
 # ─── Build outputs ────────────────────────────────────────────────
 # Ignore dist inside apps (they are deployed artefacts, not sources)
 apps/*/dist/
