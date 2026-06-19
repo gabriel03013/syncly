@@ -1,19 +1,9 @@
-###############################################################################
-# Syncly — Local Development Stack
-#
-# Usage:
-#   cp .env.example .env          # configure variables once
-#   docker compose up -d          # start everything
-#   docker compose down -v        # stop and remove volumes
-#
-# Services & ports:
-#   Studio (dashboard)  → http://localhost:3001
-#   Kong (API gateway)  → http://localhost:8000
-#   Spring Boot API     → http://localhost:8080
-#   PostgreSQL          → localhost:5432
-###############################################################################
-
 name: syncly
+
+# Studio  → http://localhost:3001
+# Kong    → http://localhost:8000
+# API     → http://localhost:8080
+# Postgres→ localhost:5432
 
 volumes:
   db_data:
@@ -21,9 +11,6 @@ volumes:
 
 services:
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # DATABASE
-  # ─────────────────────────────────────────────────────────────────────────────
   db:
     image: supabase/postgres:15.8.1.013
     restart: unless-stopped
@@ -49,9 +36,6 @@ services:
       timeout: 5s
       retries: 10
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # AUTH — GoTrue
-  # ─────────────────────────────────────────────────────────────────────────────
   auth:
     image: supabase/gotrue:v2.158.1
     restart: unless-stopped
@@ -79,9 +63,6 @@ services:
       GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
       GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-Syncly}
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # REST — PostgREST
-  # ─────────────────────────────────────────────────────────────────────────────
   rest:
     image: postgrest/postgrest:v12.2.0
     restart: unless-stopped
@@ -97,9 +78,6 @@ services:
       PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY:-3600}
     command: postgrest
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # REALTIME — Supabase Realtime
-  # ─────────────────────────────────────────────────────────────────────────────
   realtime:
     image: supabase/realtime:v2.30.14
     restart: unless-stopped
@@ -124,9 +102,6 @@ services:
     command: >
       sh -c "/app/bin/migrate && /app/bin/realtime eval 'Realtime.Release.seeds(Realtime.Repo)' && /app/bin/server"
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # STORAGE — Supabase Storage API
-  # ─────────────────────────────────────────────────────────────────────────────
   storage:
     image: supabase/storage-api:v1.11.13
     restart: unless-stopped
@@ -141,7 +116,7 @@ services:
       POSTGREST_URL: http://rest:3000
       PGRST_JWT_SECRET: ${JWT_SECRET}
       DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-postgres}
-      FILE_SIZE_LIMIT: 52428800   # 50 MB
+      FILE_SIZE_LIMIT: 52428800
       STORAGE_BACKEND: file
       FILE_STORAGE_BACKEND_PATH: /var/lib/storage
       TENANT_ID: stub
@@ -152,9 +127,6 @@ services:
     volumes:
       - storage_data:/var/lib/storage
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # IMAGE PROXY — imgproxy (image transformations for Storage)
-  # ─────────────────────────────────────────────────────────────────────────────
   imgproxy:
     image: darthsim/imgproxy:v3.8.0
     restart: unless-stopped
@@ -166,9 +138,6 @@ services:
     volumes:
       - storage_data:/var/lib/storage:ro
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # POSTGRES META — DB introspection API (used by Studio)
-  # ─────────────────────────────────────────────────────────────────────────────
   meta:
     image: supabase/postgres-meta:v0.83.2
     restart: unless-stopped
@@ -183,15 +152,12 @@ services:
       PG_META_DB_USER: supabase_admin
       PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # KONG — API Gateway (single entry point for all Supabase services)
-  # ─────────────────────────────────────────────────────────────────────────────
   kong:
     image: kong:2.8.1
     restart: unless-stopped
     ports:
-      - "8000:8000/tcp"   # Public API
-      - "8443:8443/tcp"   # HTTPS (optional for local)
+      - "8000:8000/tcp"
+      - "8443:8443/tcp"
     depends_on:
       db:
         condition: service_healthy
@@ -209,14 +175,11 @@ services:
     volumes:
       - ./infra/kong/kong.yml:/home/kong/kong.yml:ro
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # STUDIO — Supabase local dashboard at :3001
-  # ─────────────────────────────────────────────────────────────────────────────
   studio:
     image: supabase/studio:20241202-71e5240
     restart: unless-stopped
     ports:
-      - "3001:3000"   # Exposed on 3001 to avoid conflict with Next.js on 3000
+      - "3001:3000"
     depends_on:
       - kong
     environment:
@@ -234,9 +197,6 @@ services:
       NEXT_PUBLIC_ENABLE_LOGS: "true"
       NEXT_ANALYTICS_BACKEND_PROVIDER: postgres
 
-  # ─────────────────────────────────────────────────────────────────────────────
-  # SPRING BOOT API — built from source at apps/api
-  # ─────────────────────────────────────────────────────────────────────────────
   api:
     build:
       context: ./apps/api
@@ -252,7 +212,6 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-postgres}
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      # Supabase service role key — for server-side Auth verification
       SUPABASE_URL: http://kong:8000
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_JWT_SECRET: ${JWT_SECRET}

@@ -1,9 +1,6 @@
 _format_version: "1.1"
 _transform: true
 
-###############################################################################
-# Consumers
-###############################################################################
 consumers:
   - username: anon
     keyauth_credentials:
@@ -12,12 +9,7 @@ consumers:
     keyauth_credentials:
       - key: ${SERVICE_ROLE_KEY}
 
-###############################################################################
-# Services & Routes
-###############################################################################
 services:
-
-  # ─── Auth (GoTrue) ──────────────────────────────────────────────────────────
   - name: auth-v1
     url: http://auth:9999/
     routes:
@@ -28,7 +20,6 @@ services:
     plugins:
       - name: cors
 
-  # ─── REST (PostgREST) ───────────────────────────────────────────────────────
   - name: rest-v1
     url: http://rest:3000/
     routes:
@@ -42,7 +33,6 @@ services:
         config:
           hide_credentials: true
 
-  # ─── Realtime ───────────────────────────────────────────────────────────────
   - name: realtime-v1
     url: http://realtime:4000/socket/
     routes:
@@ -53,7 +43,6 @@ services:
     plugins:
       - name: cors
 
-  # ─── Storage ────────────────────────────────────────────────────────────────
   - name: storage-v1
     url: http://storage:5000/
     routes:
@@ -64,7 +53,6 @@ services:
     plugins:
       - name: cors
 
-  # ─── Postgres Meta ──────────────────────────────────────────────────────────
   - name: meta
     url: http://meta:8080/
     routes:
