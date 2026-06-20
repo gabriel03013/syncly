@@ -1,4 +1,3 @@
-# ─── Node.js / pnpm ───────────────────────────────────────────────
 node_modules/
 npm-debug.log*
 yarn-debug.log*
@@ -6,26 +5,18 @@ yarn-error.log*
 pnpm-debug.log*
 .pnpm-store/
 
-# ─── Docker ───────────────────────────────────────────────────────
-# Override file is personal — not shared
 docker-compose.override.yml
 
-# ─── Build outputs ────────────────────────────────────────────────
-# Ignore dist inside apps (they are deployed artefacts, not sources)
 apps/*/dist/
 apps/*/.next/
 apps/*/out/
 apps/*/build/
 apps/*/.expo/
 apps/*/web-build/
-
-# packages/core/dist IS generated — also ignored (rebuilt on demand)
 packages/*/dist/
 
-# ─── Turborepo ────────────────────────────────────────────────────
 .turbo/
 
-# ─── Java / Maven ─────────────────────────────────────────────────
 target/
 *.class
 *.jar
@@ -40,7 +31,6 @@ target/
 .spring-devtools.properties
 HELP.md
 
-# ─── Python ───────────────────────────────────────────────────────
 __pycache__/
 *.pyc
 *.pyo
@@ -51,7 +41,6 @@ venv/
 .venv/
 pip-log.txt
 
-# ─── Environment variables ────────────────────────────────────────
 .env
 .env.local
 .env.development.local
@@ -59,7 +48,6 @@ pip-log.txt
 .env.production.local
 .env*.local
 
-# ─── IDEs & OS ────────────────────────────────────────────────────
 .idea/
 .vscode/
 *.suo
@@ -69,4 +57,3 @@ pip-log.txt
 *.sw?
 .DS_Store
 Thumbs.db
-

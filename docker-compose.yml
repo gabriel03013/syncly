@@ -1,10 +1,5 @@
 name: syncly
 
-# Studio  → http://localhost:3001
-# Kong    → http://localhost:8000
-# API     → http://localhost:8080
-# Postgres→ localhost:5432
-
 volumes:
   db_data:
   storage_data:

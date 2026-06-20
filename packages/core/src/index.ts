@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// Shared User Schema
 export const UserSchema = z.object({
   id: z.string().uuid(),
   name: z.string().min(2),
@@ -10,7 +9,6 @@ export const UserSchema = z.object({
 
 export type User = z.infer<typeof UserSchema>;
 
-// Shared Meeting / Agreement Schema
 export const MeetingSchema = z.object({
   id: z.string().uuid(),
   title: z.string().min(1),
