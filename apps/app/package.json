@@ -1,0 +1,22 @@
+{
+  "name": "@syncly/app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "expo": "~53.0.0",
+    "react": "19.0.0",
+    "react-native": "0.79.2",
+    "@syncly/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "@types/react": "~19.0.10",
+    "@syncly/typescript-config": "workspace:*"
+  }
+}
